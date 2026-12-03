@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>غرفة قيادة الشركة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script>window.FB_READY=new Promise(function(r){window.__fbReady=function(fb,err){if(err)console.error('Firebase:',err);r(fb)}});</script>
+<script src="firebase-config.js"></script>
+<script type="module" src="js/firebase-bridge.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail" aria-label="التنقل الرئيسي">
+    <div class="brand"><div class="logo" id="logo">ش</div><div><b id="brandName">شركتك</b><small>نظام إدارة الشركة</small></div></div>
+    <button class="nav" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>لوحة القيادة</button>
+    <button class="nav" data-view="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>الموافقات<span class="badge" id="navApprovals">0</span></button>
+    <button class="nav" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h10"/></svg>المشاريع</button>
+    <button class="nav" data-view="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 3 3 5-6"/></svg>المهام<span class="badge" id="navTasks">0</span></button>
+    <button class="nav" data-view="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20V8l7-4 7 4v12M9 12h2M13 12h2M9 16h2M13 16h2"/></svg>الزبائن</button>
+    <button class="nav" data-view="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>الفواتير<span class="badge" id="navInv">0</span></button>
+    <button class="nav" data-view="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17 9 11l4 4 8-9"/></svg>المالية</button>
+    <button class="nav" data-view="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 19c0-3-2-5-5-5"/></svg>الموظفون</button>
+        <button class="nav" data-view="office"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>مكتب المدير</button>
+    <button class="nav ai" data-view="assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>المستشار الذكي</button>
+    <div class="rail-foot">الصلاحية: مدير عام<br>كل البيانات تنحفظ تلقائياً</div>
+  </nav>
+
+  <main>
+    <div class="top">
+      <div><h1 id="pageTitle">لوحة القيادة</h1><p id="greeting"></p></div>
+      <div class="who">
+        <div class="gs"><input id="gsearch" type="search" placeholder="بحث شامل…" aria-label="بحث شامل" autocomplete="off"><div id="gres" hidden></div></div>
+        <span class="status" id="status" role="status">جاري الاتصال…</span>
+        <button class="btn" id="themeBtn" type="button">الوضع الليلي</button>
+        <div class="avatar" id="avatar">م</div>
+        <div><b id="ceoShow">المدير</b><small id="userMail">المدير التنفيذي (CEO)</small></div>
+        <button class="btn sm" id="logoutBtn" type="button" hidden>خروج</button>
+      </div>
+    </div>
+    <div id="views">
+    <section class="view" id="v-dashboard">
+      <div class="tiles">
+        <div class="tile green"><span>الرصيد النقدي</span><strong id="kCash"></strong><em id="kCashD"></em></div>
+        <div class="tile gold"><span>إيراد هذا الشهر</span><strong id="kIn"></strong><em id="kInD"></em></div>
+        <div class="tile"><span>مصروف هذا الشهر</span><strong id="kOut"></strong><em id="kOutD"></em></div>
+        <div class="tile red"><span>مستحقات عند الزبائن</span><strong id="kAr"></strong><em id="kArD"></em></div>
+        <div class="tile"><span>الموظفون</span><strong id="kStaff"></strong><em id="kStaffD"></em></div>
+        <div class="tile"><span>مشاريع جارية</span><strong id="kProj"></strong><em id="kProjD"></em></div>
+      </div>
+      <div class="grid">
+        <div class="panel c8">
+          <h2>الإيراد والمصاريف آخر 6 أشهر</h2>
+          <div class="legend"><span><i style="background:var(--brand)"></i>الإيراد</span><span><i style="background:var(--accent)"></i>المصاريف</span></div>
+          <div id="chartMain"></div>
+        </div>
+        <div class="panel c4">
+          <h2>تنبيهات تحتاج انتباهك</h2>
+          <ul class="list feed" id="alerts"></ul>
+        </div>
+        <div class="panel c6">
+          <h2>تقدم المشاريع</h2>
+          <div id="dashProjects" class="list"></div>
+        </div>
+        <div class="panel c6">
+          <h2>آخر نشاط في الشركة</h2>
+          <ul class="list feed" id="feed"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPROVALS -->
+    <section class="view" id="v-approvals">
+      <form class="inline panel" id="apForm">
+        <label>نوع الطلب<select id="aType"><option>شراء</option><option>ميزانية</option><option>إجازة</option><option>توظيف</option><option>عقد</option><option>أخرى</option></select></label>
+        <label>مقدم الطلب<input id="aWho" required maxlength="30" placeholder="اسم الموظف"></label>
+        <label>التفاصيل<input id="aDesc" required maxlength="120" placeholder="شنو المطلوب؟"></label>
+        <label>المبلغ (اختياري)<input id="aAmt" type="number" min="0" step="1" value="0"></label>
+        <button class="btn primary" type="submit">تسجيل الطلب</button>
+      </form>
+      <div class="panel">
+        <h2>طلبات تنتظر توقيعك <span class="muted" id="apCount"></span></h2>
+        <ul class="list" id="apList"></ul>
+        <p class="muted">عند الموافقة على «شراء» أو «ميزانية» بمبلغ، ينسجل المبلغ تلقائياً كمصروف في المالية.</p>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>سجل قراراتك</h2>
+        <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الطلب</th><th>المبلغ</th><th>القرار</th></tr></thead><tbody id="decLog"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="view" id="v-projects">
+      <form class="inline panel" id="projForm">
+        <label>اسم المشروع<input id="pName" required maxlength="40" placeholder="مثال: جسر الكرخ"></label>
+        <label>الزبون<select id="pClient"></select></label>
+        <label>الميزانية<input id="pBudget" type="number" min="0" step="100" value="50000" required></label>
+        <label>تاريخ التسليم<input id="pDue" type="date" required></label>
+        <button class="btn primary" type="submit">إطلاق مشروع</button>
+      </form>
+      <div class="cards" id="projCards"></div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="view" id="v-tasks">
+      <form class="inline panel" id="taskForm">
+        <label>المهمة<input id="tTitle" required maxlength="80" placeholder="شنو المطلوب؟"></label>
+        <label>المسؤول<select id="tWho"></select></label>
+        <label>الأولوية<select id="tPri"><option value="high">عالية</option><option value="mid" selected>متوسطة</option><option value="low">منخفضة</option></select></label>
+        <label>الموعد النهائي<input id="tDue" type="date"></label>
+        <button class="btn primary" type="submit">أضف مهمة</button>
+      </form>
+      <div class="kanban" id="kanban"></div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="view" id="v-clients">
+      <form class="inline panel" id="clForm">
+        <label>اسم الزبون/الجهة<input id="cName" required maxlength="40"></label>
+        <label>الشخص المسؤول<input id="cContact" maxlength="30"></label>
+        <label>رقم الهاتف<input id="cPhone" maxlength="20" inputmode="tel"></label>
+        <label>قيمة الصفقة<input id="cValue" type="number" min="0" step="100" value="0"></label>
+        <label>المرحلة<select id="cStage"><option value="lead">محتمل</option><option value="nego">تفاوض</option><option value="won">تم التعاقد</option><option value="lost">خسرنا</option></select></label>
+        <button class="btn primary" type="submit">أضف زبون</button>
+      </form>
+      <div class="pipe" id="pipe"></div>
+    </section>
+
+    <!-- INVOICES -->
+    <section class="view" id="v-invoices">
+      <div class="tiles" id="invTiles"></div>
+      <form class="inline panel" id="invForm">
+        <label>الزبون<input id="iClient" list="clientList" required maxlength="40" placeholder="اختر أو اكتب"><datalist id="clientList"></datalist></label>
+        <label>المبلغ<input id="iAmt" type="number" min="1" step="1" required></label>
+        <label>تاريخ الاستحقاق<input id="iDue" type="date" required></label>
+        <label>البيان<input id="iNote" maxlength="80" placeholder="دفعة مرحلة أولى…"></label>
+        <button class="btn primary" type="submit">إصدار فاتورة</button>
+      </form>
+      <div class="panel"><div class="tablewrap"><table><thead><tr><th>الرقم</th><th>الزبون</th><th>البيان</th><th>المبلغ</th><th>الاستحقاق</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="invBody"></tbody></table></div></div>
+    </section>
+
+    <!-- FINANCE -->
+    <section class="view" id="v-finance">
+      <div class="tiles">
+        <div class="tile green"><span>الرصيد النقدي</span><strong id="fCash"></strong></div>
+        <div class="tile"><span>إجمالي الداخل</span><strong id="fIn"></strong></div>
+        <div class="tile gold"><span>إجمالي الخارج</span><strong id="fOut"></strong></div>
+        <div class="tile red"><span>رواتب شهرية</span><strong id="fPay"></strong></div>
+      </div>
+      <div class="grid">
+        <div class="panel c8"><h2>الصافي الشهري</h2><div id="chartNet"></div></div>
+        <div class="panel c4"><h2>مصاريف هذا الشهر حسب البند</h2><div id="expCats"></div></div>
+      </div>
+      <form class="inline panel" id="ledForm">
+        <label>النوع<select id="lType"><option value="in">إيراد (داخل)</option><option value="out" selected>مصروف (خارج)</option></select></label>
+        <label>البند<input id="lCat" list="catList" required maxlength="30" placeholder="إيجار، معدات…"><datalist id="catList"><option>فواتير</option><option>مبيعات</option><option>إيجار</option><option>معدات</option><option>تسويق</option><option>كهرباء وانترنت</option><option>مواصلات</option><option>ضيافة</option><option>أخرى</option></datalist></label>
+        <label>المبلغ<input id="lAmt" type="number" min="1" step="1" required></label>
+        <label>التاريخ<input id="lDate" type="date" required></label>
+        <label>ملاحظة<input id="lNote" maxlength="80"></label>
+        <button class="btn primary" type="submit">سجّل الحركة</button>
+      </form>
+      <div class="panel">
+        <h2>دفتر الحركات <span><button class="btn good sm" data-act="payroll" type="button">صرف رواتب هذا الشهر</button> <button class="btn sm" data-act="exp-ledger" type="button">تصدير CSV</button></span></h2>
+        <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>البند</th><th>النوع</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr></thead><tbody id="ledBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- STAFF -->
+    <section class="view" id="v-staff">
+      <form class="inline panel" id="hireForm">
+        <label>الاسم<input id="hName" required maxlength="30" placeholder="اسم الموظف"></label>
+        <label>المسمى<input id="hRole" required maxlength="30" placeholder="مثال: مهندس موقع"></label>
+        <label>القسم<input id="hDept" list="deptList" required maxlength="24" placeholder="الهندسة"><datalist id="deptList"></datalist></label>
+        <label>الراتب الشهري<input id="hSal" type="number" min="0" step="10" value="900" required></label>
+        <button class="btn primary" type="submit">توظيف</button>
+      </form>
+      <div class="panel">
+        <div class="row" style="margin-bottom:10px">
+          <h2 style="margin:0">دليل الموظفين</h2>
+          <div class="row"><input id="sSearch" placeholder="ابحث بالاسم…" aria-label="بحث"><button class="btn sm" data-act="exp-staff" type="button">تصدير CSV</button></div>
+        </div>
+        <div class="tablewrap"><table><thead><tr><th>الاسم</th><th>المسمى</th><th>القسم</th><th>الراتب</th><th>تاريخ التعيين</th><th>الأداء</th><th>إجراء</th></tr></thead><tbody id="staffBody"></tbody></table></div>
+      </div>
+      <div class="panel" style="margin-top:16px"><h2>سجل صرف الرواتب</h2><div class="tablewrap"><table><thead><tr><th>الشهر</th><th>الإجمالي</th><th>خصم</th><th>الصافي</th><th>موظفون</th><th></th></tr></thead><tbody id="payBody"></tbody></table></div></div>
+      <div class="panel" style="margin-top:16px"><h2>توزيع الموظفين على الأقسام</h2><div id="deptChart"></div></div>
+    </section>
+
+    <!-- OFFICE -->
+    <section class="view" id="v-office">
+      <div class="grid">
+        <div class="panel c6">
+          <h2>إعلان للشركة كلها</h2>
+          <form id="annForm" class="inline" style="grid-template-columns:1fr auto">
+            <label>نص الإعلان<input id="annText" required maxlength="140" placeholder="اكتب قرارك للموظفين…"></label>
+            <button class="btn primary" type="submit">انشر</button>
+          </form>
+          <ul class="list" id="annList"></ul>
+        </div>
+        <div class="panel c6">
+          <h2>اجتماعاتك</h2>
+          <form id="meetForm" class="inline">
+            <label>التاريخ<input id="mDate" type="date" required></label>
+            <label>الوقت<input id="mTime" type="time" required value="10:00"></label>
+            <label>الاجتماع<input id="mTitle" required maxlength="60"></label>
+            <label>الحضور<input id="mWho" maxlength="60"></label>
+            <button class="btn primary" type="submit">جدولة</button>
+          </form>
+          <div class="tablewrap"><table><thead><tr><th>الموعد</th><th>الاجتماع</th><th>الحضور</th><th></th></tr></thead><tbody id="meetBody"></tbody></table></div>
+        </div>
+        <div class="panel c6">
+          <h2>إعدادات الشركة</h2>
+          <form id="setForm" class="inline" style="grid-template-columns:1fr 1fr">
+            <label>اسم الشركة<input id="sName" required maxlength="40"></label>
+            <label>اسمك<input id="sCeo" required maxlength="40"></label>
+            <label>العملة<select id="sCur"><option value="$">دولار ($)</option><option value="د.ع">دينار عراقي</option></select></label>
+            <label>رأس المال الافتتاحي<input id="sCap" type="number" min="0" step="1"></label>
+            <label>أيام العمل الشهرية<input id="sWork" type="number" min="20" max="31" step="1"></label>
+            <label>العنوان (للكتب الرسمية)<input id="sAddr" maxlength="60" placeholder="بغداد - الكرادة"></label>
+            <label>الهاتف (للكتب الرسمية)<input id="sPhone" maxlength="30" inputmode="tel"></label>
+            <label>نص الختم (السطر السفلي)<input id="sStampText" maxlength="24" placeholder="ختم إلكتروني"></label>
+            <label>لون الختم<select id="sStampColor"><option value="blue">أزرق</option><option value="red">أحمر</option><option value="black">أسود</option></select></label>
+            <label style="grid-column:1/-1">شعار الشركة (يظهر في ترويسة الكتب)<input id="sLogo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <button class="btn bad sm" type="button" data-act="logo-del">إزالة الشعار</button>
+            <button class="btn primary" type="submit">حفظ الإعدادات</button>
+          </form>
+          <div class="row"><button class="btn sm" data-act="exp-backup" type="button">نسخة احتياطية (JSON)</button><button class="btn bad sm" data-act="reset" type="button" id="resetBtn">مسح كل البيانات</button></div>
+        </div>
+        <div class="panel c6">
+          <h2>إعدادات الذكاء الاصطناعي</h2>
+          <p class="muted" id="aiModeNow"></p>
+          <form id="aiSet" class="inline" style="grid-template-columns:1fr">
+            <label>مفتاح Anthropic API (يُحفظ في هذا المتصفح فقط)<input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
+            <label>أو رابط وسيط Cloud Function (الأكثر أماناً)<input id="aiProxy" placeholder="https://REGION-PROJECT.cloudfunctions.net/ai" dir="ltr"></label>
+            <label>النموذج<input id="aiModel" placeholder="claude-sonnet-5-5" dir="ltr"></label>
+            <div class="row"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="ai-test">اختبار الاتصال</button></div>
+          </form>
+          <p class="muted" id="aiTestOut"></p>
+        </div>
+        <div class="panel c6">
+          <h2>النسخ الاحتياطي والاتصال</h2>
+          <p class="muted" id="bkInfo"></p>
+          <div class="row" style="justify-content:flex-start;gap:8px"><button class="btn sm" data-act="exp-backup" type="button">نسخة احتياطية (JSON)</button><label class="btn sm" style="flex-direction:row">استعادة نسخة<input id="impFile" type="file" accept="application/json" hidden></label></div>
+        </div>
+        <div class="panel c6">
+          <h2>سجل التدقيق</h2>
+          <ul class="list feed" id="auditLog" style="max-height:340px;overflow:auto"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- LETTERS -->
+    <section class="view" id="v-assistant">
+      <div class="panel">
+        <h2>المستشار الذكي</h2>
+        <p class="muted">يقرأ أرقام شركتك الحالية (المالية والمشاريع والموظفين والفواتير) ويجاوبك بتحليل وتوصيات. يعمل بمفتاح API أو وسيط Firebase يُضبط من «مكتب المدير».</p>
+        <p class="warnbox" id="aiOff" hidden>المستشار غير مفعّل بعد. افتح «مكتب المدير» ← «إعدادات الذكاء الاصطناعي» وأضف مفتاح API أو رابط الوسيط.</p>
+        <div class="chips" id="aiChips"></div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form class="chat-in" id="aiForm" style="margin-top:10px">
+          <input id="aiQ" placeholder="اسأل عن شركتك…" aria-label="سؤالك" maxlength="400">
+          <button class="btn primary" id="aiSend" type="submit">إرسال</button>
+          <button class="btn" id="aiStop" type="button" hidden>إيقاف</button>
+        </form>
+        <p class="warnbox" id="aiWarn" hidden></p>
+      </div>
+    </section>
+
+    </div>
+  </main>
+</div>
+<div class="overlay" id="wizard">
+  <form class="wiz" id="wizForm">
+    <h1>أسّس شركتك</h1>
+    <p class="muted">هذي أول مرة تفتح النظام. عبّي بيانات الشركة وبعدها كل شي تسويه ينحفظ تلقائياً.</p>
+    <div class="two">
+      <label>اسم الشركة<input id="wName" required maxlength="40" placeholder="مثال: نواة للهندسة"></label>
+      <label>اسمك (المدير)<input id="wCeo" required maxlength="40" placeholder="م. محمد"></label>
+      <label>مجال العمل<select id="wField"><option>هندسة وإنشاءات</option><option>تقنية وبرمجيات</option><option>تجارة</option><option>خدمات</option><option>تصنيع</option></select></label>
+      <label>العملة<select id="wCur"><option value="$">دولار ($)</option><option value="د.ع">دينار عراقي</option></select></label>
+      <label>رأس المال الافتتاحي<input id="wCap" type="number" min="0" step="1" value="50000"></label>
+    </div>
+    <div class="row">
+      <button class="btn primary" type="submit" data-mode="empty">ابدأ شركة فارغة</button>
+      <button class="btn" type="submit" data-mode="demo">ابدأ ببيانات تجريبية</button>
+    </div>
+    <p class="muted">البيانات التجريبية تعبّي النظام بموظفين ومشاريع وفواتير حتى تشوف كيف يشتغل، وتقدر تمسحها بأي وقت من «مكتب المدير».</p>
+  </form>
+</div>
+
+
+<div class="overlay" id="loading"><div class="loadbox">جاري التحميل…</div></div>
+<div class="overlay" id="login">
+  <form class="wiz" id="loginForm" style="max-width:420px">
+    <h1>تسجيل الدخول</h1>
+    <p class="muted">النظام محمي. أدخل بريدك وكلمة المرور المسجلين في Firebase.</p>
+    <label>البريد الإلكتروني<input id="lgMail" type="email" required autocomplete="username" dir="ltr"></label>
+    <label>كلمة المرور<input id="lgPass" type="password" required autocomplete="current-password" dir="ltr"></label>
+    <p class="warnbox" id="loginErr" style="color:var(--bad)" role="alert"></p>
+    <button class="btn primary" type="submit">دخول</button>
+  </form>
+</div>
+<dialog id="dlg"><div class="dlg-h"><h2 id="dlgT"></h2><button class="btn sm" type="button" onclick="document.getElementById('dlg').close()">إغلاق</button></div><div id="dlgB"></div></dialog>
+<div class="toast" id="toast" role="status" style="opacity:0;pointer-events:none"></div>
+<script src="js/core.js"></script>
+<script src="js/letters.js"></script>
+<script src="js/archive.js"></script>
+<script src="js/contracts.js"></script>
+<script src="js/attendance.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

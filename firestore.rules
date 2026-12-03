@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // عدّل القائمة ببريدك وبريد من تريد السماح لهم فقط
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email_verified in [true, false]
+        && request.auth.token.email in ['mohmmdrezagrami@gmail.com'];
+    }
+    match /co/{doc} { allow read, write: if allowed(); }
+    match /files/{doc} { allow read, write: if allowed(); }
+    match /{other=**} { allow read, write: if false; }
+  }
+}
