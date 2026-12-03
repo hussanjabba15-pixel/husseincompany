@@ -567,15 +567,15 @@ $('#gres').addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.gs'))$('#gres').hidden=true});
 
-/* ---------- AI advisor (Claude: via artifact | API key | Firebase proxy) ---------- */
+/* ---------- AI advisor (Google Gemini free tier | API key | Firebase proxy) ---------- */
 const AI={
   sample:null,
   key(){try{return localStorage.getItem('co_ai_key')||''}catch(e){return ''}},
-  model(){return (S.settings&&S.settings.aiModel)||'claude-sonnet-5-5'},
+  model(){return (S.settings&&S.settings.aiModel)||'gemini-2.5-flash'},
   proxy(){return (S.settings&&S.settings.aiProxy)||''},
-  mode(){if(this.sample)return 'claude';if(this.proxy()&&APP.fb)return 'proxy';if(this.key())return 'key';return null},
+  mode(){if(this.sample)return 'claude';if(this.proxy()&&APP.fb)return 'proxy';if(this.key())return 'gemini';return null},
   available(){return !!this.mode()},
-  errText(e){const c=e&&e.code;return {no_ai:'الذكاء الاصطناعي غير مفعّل. أضف مفتاح API أو رابط الوسيط من «مكتب المدير».',bad_key:'مفتاح API غير صحيح أو منتهي.',rate_limited:'طلبات كثيرة أو انتهى رصيدك، جرّب بعد قليل.',unauthorized:'انتهت جلسة الدخول، سجّل دخولك من جديد.',not_granted:'لم تسمح للصفحة باستخدام Claude.',upstream_error:'صار خلل مؤقت عند الخدمة، جرّب مرة ثانية.',network:'تعذر الاتصال. إن كنت تستعمل مفتاح API مباشرة تأكد من الإنترنت.',cancelled:'تم الإيقاف.'}[c]||('تعذر الحصول على رد'+(e&&e.message?': '+String(e.message).slice(0,140):'.'))},
+  errText(e){const c=e&&e.code;return {no_ai:'الذكاء الاصطناعي غير مفعّل. أضف مفتاح Gemini API من «مكتب المدير».',bad_key:'مفتاح API غير صحيح أو غير مفعّل.',rate_limited:'تجاوزت الحد المجاني المؤقت، انتظر دقيقة وجرّب.',unauthorized:'انتهت جلسة الدخول، سجّل دخولك من جديد.',not_granted:'لم تسمح للصفحة باستخدام الذكاء الاصطناعي.',upstream_error:'حدث خلل مؤقت عند الخدمة، جرّب مرة ثانية.',network:'تعذر الاتصال بالإنترنت.',cancelled:'تم الإيقاف.'}[c]||('تعذر الحصول على رد'+(e&&e.message?': '+String(e.message).slice(0,140):'.'))},
   async ask({system,turns,onText,signal,max}){
     const mode=this.mode();max=max||2000;
     try{
@@ -586,20 +586,22 @@ const AI={
         if(!res.ok)throw {code:res.status===401||res.status===403?'unauthorized':res.status===429?'rate_limited':'upstream_error',message:await res.text()};
         const j=await res.json();onText&&onText({text:j.text});return {text:j.text};
       }
-      if(mode==='key'){
-        const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':this.key(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:this.model(),max_tokens:max,stream:true,system,messages:turns})});
-        if(!res.ok)throw {code:res.status===401?'bad_key':res.status===429?'rate_limited':'upstream_error',message:await res.text()};
-        const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='';
-        for(;;){
-          const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
-          let i;while((i=buf.indexOf('\n'))>=0){
-            const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
-            if(!line.startsWith('data:'))continue;const j=line.slice(5).trim();if(!j||j==='[DONE]')continue;
-            let ev;try{ev=JSON.parse(j)}catch(x){continue}
-            if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'){text+=ev.delta.text;onText&&onText({text})}
-            else if(ev.type==='error')throw {code:'upstream_error',message:ev.error&&ev.error.message};
-          }
-        }
+      if(mode==='gemini'){
+        const contents=turns.map(t=>({role:t.role==='assistant'?'model':'user',parts:[{text:t.content}]}));
+        const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model())}:generateContent?key=${encodeURIComponent(this.key())}`;
+        const res=await fetch(url,{
+          method:'POST',signal,
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            systemInstruction:{parts:[{text:system}]},
+            contents,
+            generationConfig:{maxOutputTokens:max}
+          })
+        });
+        if(!res.ok)throw {code:res.status===400||res.status===403?'bad_key':res.status===429?'rate_limited':'upstream_error',message:await res.text()};
+        const j=await res.json();
+        const text=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
+        onText&&onText({text});
         return {text};
       }
     }catch(e){
